@@ -1,0 +1,166 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Bellabeat analytics. Redshift Serverless (4 RPU base and max) in its
+  own VPC, reachable on 5439 from one IP only, with an IAM role that can
+  read the Part 3 processed Parquet. Deleting this stack removes all of it;
+  the data bucket lives in the bellabeat-bootstrap stack.
+
+Parameters:
+  AllowedCidr:
+    Type: String
+    Description: Your public IP as a /32, e.g. 203.0.113.7/32
+    AllowedPattern: '^(\d{1,3}\.){3}\d{1,3}/32$'
+  AdminUsername:
+    Type: String
+    Default: bbadmin
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.30.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - { Key: Name, Value: bellabeat-analytics }
+
+  Igw:
+    Type: AWS::EC2::InternetGateway
+
+  IgwAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: { Ref: Vpc }
+      InternetGatewayId: { Ref: Igw }
+
+  SubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: { Ref: Vpc }
+      CidrBlock: 10.30.0.0/24
+      AvailabilityZone: { "Fn::Select": [0, { "Fn::GetAZs": "" }] }
+
+  SubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: { Ref: Vpc }
+      CidrBlock: 10.30.1.0/24
+      AvailabilityZone: { "Fn::Select": [1, { "Fn::GetAZs": "" }] }
+
+  SubnetC:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: { Ref: Vpc }
+      CidrBlock: 10.30.2.0/24
+      AvailabilityZone: { "Fn::Select": [2, { "Fn::GetAZs": "" }] }
+
+  RouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: { Ref: Vpc }
+
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttach
+    Properties:
+      RouteTableId: { Ref: RouteTable }
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: { Ref: Igw }
+
+  AssocA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: { Ref: SubnetA }
+      RouteTableId: { Ref: RouteTable }
+
+  AssocB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: { Ref: SubnetB }
+      RouteTableId: { Ref: RouteTable }
+
+  AssocC:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: { Ref: SubnetC }
+      RouteTableId: { Ref: RouteTable }
+
+  RedshiftSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Redshift 5439 from one IP
+      VpcId: { Ref: Vpc }
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5439
+          ToPort: 5439
+          CidrIp: { Ref: AllowedCidr }
+
+  CopyRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - redshift.amazonaws.com
+                - redshift-serverless.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-processed-parquet
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  "Fn::Sub":
+                    - "arn:aws:s3:::${B}/bellabeat-processed/*"
+                    - B: { "Fn::ImportValue": bellabeat-bucket }
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource:
+                  "Fn::Sub":
+                    - "arn:aws:s3:::${B}"
+                    - B: { "Fn::ImportValue": bellabeat-bucket }
+                Condition:
+                  StringLike:
+                    s3:prefix: bellabeat-processed/*
+
+  Namespace:
+    Type: AWS::RedshiftServerless::Namespace
+    Properties:
+      NamespaceName: bellabeat
+      DbName: bellabeat
+      AdminUsername: { Ref: AdminUsername }
+      ManageAdminPassword: true
+      IamRoles:
+        - { "Fn::GetAtt": [CopyRole, Arn] }
+      DefaultIamRoleArn: { "Fn::GetAtt": [CopyRole, Arn] }
+
+  Workgroup:
+    Type: AWS::RedshiftServerless::Workgroup
+    DependsOn: [AssocA, AssocB, AssocC, DefaultRoute]
+    Properties:
+      WorkgroupName: bellabeat
+      NamespaceName: { Ref: Namespace }
+      BaseCapacity: 4
+      MaxCapacity: 4
+      PubliclyAccessible: true
+      EnhancedVpcRouting: false
+      SubnetIds:
+        - { Ref: SubnetA }
+        - { Ref: SubnetB }
+        - { Ref: SubnetC }
+      SecurityGroupIds:
+        - { Ref: RedshiftSg }
+
+Outputs:
+  WorkgroupName:
+    Value: { Ref: Workgroup }
+  CopyRoleArn:
+    Value: { "Fn::GetAtt": [CopyRole, Arn] }
+  Endpoint:
+    Value: { "Fn::GetAtt": [Workgroup, Workgroup.Endpoint.Address] }
