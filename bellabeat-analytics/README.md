@@ -2,6 +2,8 @@
 
 The Part 3 pipeline's Parquet output loaded into Amazon Redshift Serverless with `COPY`, aggregated in SQL, explored in a Jupyter notebook, and summarized in a four-chart Looker Studio dashboard. The business question comes from the Google Data Analytics capstone: what do smart-device users actually do, and what should Bellabeat's marketing take from it?
 
+Post: [Analyzing Wellness Tracker Data with Amazon Redshift, Python, and Looker Studio](https://andrewndaniels0.medium.com/analyzing-wellness-tracker-data-with-amazon-redshift-python-and-looker-studio-f609bfc2af76)
+
 ![Dashboard](screenshots/p4_08_looker_dashboard.png)
 
 ## Data
@@ -91,6 +93,12 @@ Teardown: `aws cloudformation delete-stack --stack-name bellabeat-analytics`. No
 | Time of day | Busiest hour 18:00 to 19:00 on four of five weekdays (Tuesday: 12:00); Saturday 13:00; Sunday 10:00 |
 | Sleep vs steps | Per night r = -0.19 (410 nights, 24 users); per-user means r = -0.07, p = 0.76 (n = 24). No support for "more movement, more sleep" |
 | Sleep vs sedentary minutes | Per night r = -0.60, but mostly bookkeeping: without a sleep record the activity columns sum to ~1,405 of 1,440 minutes (sleep counted as sedentary); with one, ~972 |
+
+## Cost
+
+**$0.01** billed in Cost Explorer (December 3 to 4, 2026, UTC): public IPv4 $0.0046, Secrets Manager $0.0005.
+
+Redshift compute did not appear on the bill, most likely because the first-use Redshift Serverless trial credit covered it. CloudWatch shows `ChargedSeconds` = 2,400 RPU-seconds for the workgroup, which is $0.25 at $0.375 per RPU-hour. Of that, `ComputeSeconds` = 243 RPU-seconds was actual compute; the rest is the 60-second minimum charge per query.
 
 ## Known limits
 
