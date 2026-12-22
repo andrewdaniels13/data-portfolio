@@ -1,15 +1,15 @@
 # data-portfolio - AWS data engineering and analytics projects
 
-Four end-to-end projects, each on a different AWS architecture and analytics stack, each written up as a Medium post. [README.md](README.md) is the overview, with the table of projects and posts.
+Six end-to-end projects, each on a different AWS architecture and analytics stack, each written up as a Medium post; projects 1 and 2 are Medium posts only, with no folder here. [README.md](README.md) is the overview, with the table of projects and posts.
 
 ## Where things live
 
 | Path | What it holds |
 |---|---|
-| `cyclistic-pipeline/` | project 1: event-driven ETL with S3, Lambda and Python |
-| `cyclistic-analytics/` | project 2: RDS PostgreSQL, R and Tableau |
-| `bellabeat-pipeline/` | project 3: Step Functions, EMR and PySpark |
-| `bellabeat-analytics/` | project 4: Redshift Serverless, Jupyter and Looker Studio |
+| `cyclistic-pipeline/` | project 3: event-driven ETL with S3, Lambda and Python |
+| `cyclistic-analytics/` | project 4: RDS PostgreSQL, R and Tableau |
+| `bellabeat-pipeline/` | project 5: Step Functions, EMR and PySpark |
+| `bellabeat-analytics/` | project 6: Redshift Serverless, Jupyter and Looker Studio |
 
 Each project folder has its own `README.md`; read only the one the request is about. A new project is a new folder shaped like the others, with a row in the README's table.
 

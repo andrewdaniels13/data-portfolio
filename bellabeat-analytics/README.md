@@ -1,6 +1,6 @@
 # Bellabeat Analytics
 
-The Part 3 pipeline's Parquet output loaded into Amazon Redshift Serverless with `COPY`, aggregated in SQL, explored in a Jupyter notebook, and summarized in a four-chart Looker Studio dashboard. The business question comes from the Google Data Analytics capstone: what do smart-device users actually do, and what should Bellabeat's marketing take from it?
+The Project 5 pipeline's Parquet output loaded into Amazon Redshift Serverless with `COPY`, aggregated in SQL, explored in a Jupyter notebook, and summarized in a four-chart Looker Studio dashboard. The business question comes from the Google Data Analytics capstone: what do smart-device users actually do, and what should Bellabeat's marketing take from it?
 
 Post: [Analyzing Wellness Tracker Data with Amazon Redshift, Python, and Looker Studio](https://andrewndaniels0.medium.com/analyzing-wellness-tracker-data-with-amazon-redshift-python-and-looker-studio-f609bfc2af76)
 
@@ -8,7 +8,7 @@ Post: [Analyzing Wellness Tracker Data with Amazon Redshift, Python, and Looker 
 
 ## Data
 
-The Part 3 output in `s3://bellabeat-pipeline-drew/bellabeat-processed/` (Fitbit export, Apr 12 to May 12, 2016, 31 days):
+The Project 5 output in `s3://bellabeat-pipeline-drew/bellabeat-processed/` (Fitbit export, Apr 12 to May 12, 2016, 31 days):
 
 | Table | Grain | Rows | Users |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Only 24 of the 33 users ever logged sleep. Every finding below is directional: 3
 |---|---|
 | `analytics.yaml` | CloudFormation: VPC with three subnets, security group, IAM role that lets `COPY` read `bellabeat-processed/`, Redshift Serverless namespace and workgroup. Admin password managed by Secrets Manager |
 | `schema.sql` | Table DDL. Column order matches the Parquet files, because Parquet `COPY` maps columns by position |
-| `load.sql` | Both `COPY` commands, row/user/date checks against Part 3, and column-alignment checks |
+| `load.sql` | Both `COPY` commands, row/user/date checks against Project 5, and column-alignment checks |
 | `run_sql.py` | Runs `.sql` files through the Redshift Data API, one statement at a time, printing result sets |
 | `test_run_sql_local.py` | Local test for `run_sql.py` with a fake Data API client |
 | `analysis_queries.sql` | The six aggregation queries behind the post |
@@ -41,7 +41,7 @@ Only 24 of the 33 users ever logged sleep. Every finding below is directional: 3
 
 ## Reproduce
 
-Prerequisite: the `bellabeat-bootstrap` stack and the Part 3 output in S3.
+Prerequisite: the `bellabeat-bootstrap` stack and the Project 5 output in S3.
 
 ```
 aws cloudformation deploy --stack-name bellabeat-analytics \
@@ -80,7 +80,7 @@ Teardown: `aws cloudformation delete-stack --stack-name bellabeat-analytics`. No
 | Misaligned rows (derived columns recomputed) | 0 | 0 |
 | Range | max sedentary 1,440 min, max asleep 796 min | hours 0 to 23 |
 
-`id` loads from inside the Parquet files, which is what Part 3's `user_part` partition copy was for.
+`id` loads from inside the Parquet files, which is what Project 5's `user_part` partition copy was for.
 
 ## Findings
 
