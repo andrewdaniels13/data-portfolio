@@ -13,6 +13,10 @@ Six end-to-end projects, each on a different AWS architecture and analytics stac
 
 Each project folder has its own `README.md`; read only the one the request is about. A new project is a new folder shaped like the others, with a row in the README's table.
 
+## Skills
+
+No project-specific skill selected yet. For other work, use the [shared skill guide](https://github.com/andrewdaniels13/andrew/blob/main/system/skills/when.md) to select the skill for the step.
+
 ## How this repo is organized: ICM
 
 The owner's repos are organized by ICM (Interpretable Context Methodology: the folder structure is the agent architecture), as [icm-architect](https://github.com/RinDig/icm-architect) sets it out. Use it whenever you create a new process, workflow, set of docs, agent instructions or any folder that is not source code, so the next agent or AI can follow what you made:
